@@ -4,11 +4,13 @@ import path from 'node:path';
 const GUIDE_CONFIG = {
   'five-steps': {
     listEnv: 'BREVO_LIST_ID_FIVE_STEPS',
+    marketingListEnv: 'BREVO_LIST_ID_MARKETING_FIVE_STEPS',
     filename: '5-small-steps-after-cancer-related-menopause.pdf',
     title: '5 Small Steps to Feel Like Yourself Again After Cancer-Related Menopause',
   },
   'hrt-alternatives': {
     listEnv: 'BREVO_LIST_ID_HRT_ALTERNATIVES',
+    marketingListEnv: 'BREVO_LIST_ID_MARKETING_HRT_ALTERNATIVES',
     filename: 'alternatives-to-hrt.pdf',
     title: 'If HRT Isn’t an Option, What Is?',
   },
@@ -54,7 +56,7 @@ export default async (request) => {
     return json(400, { error: 'Please enter your first name and a valid email address.' });
   }
   const guideListId = Number(process.env[guide.listEnv]);
-  const marketingListId = Number(process.env.BREVO_LIST_ID_MARKETING);
+  const marketingListId = Number(process.env[guide.marketingListEnv]);
   if (!Number.isInteger(guideListId) || guideListId < 1 || (marketingConsent && (!Number.isInteger(marketingListId) || marketingListId < 1))) {
     return json(503, { error: 'Guide lists are not configured yet.' });
   }
@@ -70,7 +72,7 @@ export default async (request) => {
           MARKETING_CONSENT_SOURCE: 'Free guide website form',
         } : {}),
       },
-      listIds: marketingConsent ? [guideListId, marketingListId] : [guideListId],
+      listIds: marketingConsent ? [...new Set([guideListId, marketingListId])] : [guideListId],
       updateEnabled: true,
     };
     await brevo('/contacts', 'POST', contact);
