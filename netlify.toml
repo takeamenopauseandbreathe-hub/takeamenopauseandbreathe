@@ -1,0 +1,17 @@
+[build]
+  publish = "public"
+  functions = "functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["guides/*.pdf"]
+
+[[redirects]]
+  from = "/free-guides"
+  to = "/#free-guides"
+  status = 301
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 301
