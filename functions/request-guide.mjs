@@ -16,10 +16,9 @@ const GUIDE_CONFIG = {
   },
 };
 
-const json = (statusCode, body) => ({
-  statusCode,
+const json = (statusCode, body) => new Response(JSON.stringify(body), {
+  status: statusCode,
   headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-  body: JSON.stringify(body),
 });
 
 async function brevo(pathname, method, body) {
@@ -38,14 +37,17 @@ async function brevo(pathname, method, body) {
 }
 
 export default async (request) => {
-  if (request.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+  if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
   if (!process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) {
     return json(503, { error: 'Guide email is not configured yet.' });
   }
 
   let data;
-  try { data = JSON.parse(request.body || '{}'); }
+  try { data = await request.json(); }
   catch { return json(400, { error: 'Please check the form and try again.' }); }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return json(400, { error: 'Please check the form and try again.' });
+  }
 
   if (data.website) return json(200, { ok: true }); // honeypot
   const guide = GUIDE_CONFIG[data.guide];
