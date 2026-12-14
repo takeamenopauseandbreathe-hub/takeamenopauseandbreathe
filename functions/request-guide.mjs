@@ -49,7 +49,10 @@ export default async (request) => {
     return json(400, { error: 'Please check the form and try again.' });
   }
 
-  if (data.website) return json(200, { ok: true }); // honeypot
+  if (data.contact_reference) {
+    console.warn('Guide request ignored by honeypot');
+    return json(200, { ok: true });
+  }
   const guide = GUIDE_CONFIG[data.guide];
   const firstName = String(data.firstName || '').trim().slice(0, 80);
   const email = String(data.email || '').trim().toLowerCase();
@@ -93,6 +96,7 @@ export default async (request) => {
       attachment: [{ name: guide.filename, content: pdf.toString('base64') }],
       tags: [`guide-${data.guide}`, 'guide-delivery'],
     });
+    console.info('Guide email accepted by Brevo', { guide: data.guide, marketingConsent });
     return json(200, { ok: true });
   } catch (error) {
     console.error('Guide delivery failed', error?.message || 'unknown error');
